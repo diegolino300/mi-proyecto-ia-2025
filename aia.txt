@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA en Acción</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+            background-color: #1e1f26;
+            color: #e0e0e0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #2a2c33;
+            padding: 20px 0;
+            position: fixed;
+            height: 100%;
+            overflow-y: auto;
+        }
+        .sidebar h2 {
+            font-size: 1.5em;
+            color: #35c759;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: 300;
+        }
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+        .sidebar ul li {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+        .sidebar ul li:hover {
+            background-color: #353844;
+        }
+        .sidebar ul li.active {
+            background-color: #35c759;
+            color: #fff;
+        }
+        .sidebar ul li a {
+            color: #e0e0e0;
+            text-decoration: none;
+            font-size: 1.1em;
+            width: 100%;
+        }
+        .sidebar ul li.active a {
+            color: #fff;
+        }
+        .sidebar ul li i {
+            margin-right: 10px;
+            color: #35c759;
+            width: 24px;
+        }
+        .sidebar ul li.active i {
+            color: #fff;
+        }
+        .content {
+            margin-left: 250px;
+            padding: 20px;
+            flex-grow: 1;
+            background: linear-gradient(to bottom, #2d2e37, #1e1f26);
+            overflow-y: auto;
+        }
+        .search-bar {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .search-bar input {
+            width: 60%;
+            max-width: 600px;
+            padding: 12px 40px 12px 12px;
+            font-size: 1em;
+            border: none;
+            border-radius: 25px;
+            background-color: #3a3c44;
+            color: #e0e0e0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .search-bar input::placeholder {
+            color: #a0a0a0;
+        }
+        .search-bar .material-icons {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #35c759;
+        }
+        .search-container {
+            position: relative;
+            width: 60%;
+            max-width: 600px;
+        }
+        section {
+            display: none;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        section.active {
+            display: block;
+        }
+        h1 {
+            color: #35c759;
+            font-weight: 300;
+            margin-bottom: 20px;
+        }
+        .about-text {
+            line-height: 1.6;
+            font-size: 1.1em;
+        }
+        .logistics-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .status-list {
+            background: rgba(58,60,68,0.5);
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .status-list h3 {
+            color: #35c759;
+            margin-bottom: 10px;
+        }
+        .status-list ul {
+            list-style: none;
+            padding: 0;
+        }
+        .status-list li {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .calendar-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .calendar-header select {
+            padding: 8px;
+            background: #3a3c44;
+            color: #e0e0e0;
+            border: none;
+            border-radius: 5px;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            background: #3a3c44;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        .calendar-day {
+            padding: 10px;
+            text-align: center;
+            background: rgba(255,255,255,0.05);
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .calendar-day.occupied {
+            background: #35c759;
+            color: #fff;
+        }
+        .calendar-day:hover {
+            background: rgba(53,56,68,0.8);
+        }
+        .ai-form {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        .ai-form input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #3a3c44;
+            color: #e0e0e0;
+            border: none;
+            border-radius: 5px;
+        }
+        .ai-form button {
+            width: 100%;
+            padding: 12px;
+            background: #35c759;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        .ai-plan {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            display: none;
+        }
+        #map-container {
+            display: flex;
+            gap: 20px;
+            height: 500px;
+        }
+        #regions-list {
+            width: 200px;
+            background: #3a3c44;
+            padding: 10px;
+            border-radius: 8px;
+            overflow-y: auto;
+        }
+        #regions-list ul {
+            list-style: none;
+            padding: 0;
+        }
+        #regions-list li {
+            padding: 8px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        #regions-list li:hover {
+            background: #35c759;
+        }
+        #peru-map {
+            flex-grow: 1;
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        #peru-map svg {
+            width: 100%;
+            height: 100%;
+        }
+        .region-highlight {
+            fill: #35c759 !important;
+            stroke: #fff;
+            stroke-width: 2;
+        }
+        .poverty-info {
+            margin-top: 10px;
+            font-weight: bold;
+            color: #35c759;
+        }
+        .lang-selector {
+            max-width: 300px;
+            margin: 0 auto;
+        }
+        .lang-selector select {
+            width: 100%;
+            padding: 10px;
+            background: #3a3c44;
+            color: #e0e0e0;
+            border: none;
+            border-radius: 5px;
+        }
+        .editable {
+            background: #3a3c44;
+            border: none;
+            color: #e0e0e0;
+            padding: 5px;
+            width: 80px;
+            text-align: right;
+        }
+        .inventory-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(58,60,68,0.5);
+            border-radius: 8px;
+        }
+        .inventory-section h3 {
+            color: #35c759;
+            margin-bottom: 10px;
+        }
+        .inventory-section p {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2 data-key="appTitle">IA en Acción</h2>
+        <ul>
+            <li data-section="inicio" class="active"><a href="#"><i class="material-icons">home</i> <span data-key="inicio">Inicio</span></a></li>
+            <li data-section="logistica"><a href="#"><i class="material-icons">local_shipping</i> <span data-key="logistica">Logística</span></a></li>
+            <li data-section="calendario"><a href="#"><i class="material-icons">calendar_today</i> <span data-key="calendario">Calendario</span></a></li>
+            <li data-section="ia"><a href="#"><i class="material-icons">smart_toy</i> <span data-key="ia">Inteligencia Artificial</span></a></li>
+            <li data-section="impacto"><a href="#"><i class="material-icons">trending_up</i> <span data-key="impacto">Impacto</span></a></li>
+            <li data-section="configuracion"><a href="#"><i class="material-icons">settings</i> <span data-key="configuracion">Configuración</span></a></li>
+        </ul>
+    </div>
+    <div class="content">
+        <div class="search-container">
+            <input type="text" placeholder="Buscar..." />
+            <span class="material-icons">search</span>
+        </div>
+
+        <section id="inicio" class="active">
+            <h1 data-key="nosotros">Nosotros</h1>
+            <p class="about-text" data-key="aboutText">Nosotros somos IA en Acción y ayudamos a Ayuda en Acción que crean oportunidades de crecimiento y desarrollo para personas en situación de vulnerabilidad, especialmente niños y jóvenes, a través de programas de educación, acceso a empleo y emprendimiento, movilidad humana segura y sostenibilidad ambiental.</p>
+        </section>
+
+        <section id="logistica">
+            <h1 data-key="logistica">Logística</h1>
+            <div class="logistics-section">
+                <div class="status-list">
+                    <h3 data-key="ocupados">Ocupados</h3>
+                    <ul>
+                        <li>Camiones: <input type="number" id="trucksOccupied" class="editable" value="8"></li>
+                        <li>Empleados: <input type="number" id="employeesOccupied" class="editable" value="8000"></li>
+                    </ul>
+                </div>
+                <div class="status-list">
+                    <h3 data-key="disponibles">Disponibles</h3>
+                    <ul>
+                        <li>Camiones: <input type="number" id="trucksAvailable" class="editable" value="6"></li>
+                        <li>Empleados: <input type="number" id="employeesAvailable" class="editable" value="5000"></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="inventory-section">
+                <h3 data-key="inventarioGastos">Inventario y Gastos</h3>
+                <p>Bienes: <input type="number" id="goods" class="editable" value="8000"></p>
+                <p>Gastado: <input type="number" id="spent" class="editable" value="11000"></p>
+            </div>
+            <button onclick="saveLogistics()" style="margin-top: 10px; padding: 10px; background: #35c759; color: #fff; border: none; border-radius: 5px;">Guardar Cambios</button>
+        </section>
+
+        <section id="calendario">
+            <h1 data-key="calendario">Calendario</h1>
+            <div class="calendar-container">
+                <div class="calendar-header">
+                    <h3 data-key="selectMonth">Selecciona el mes:</h3>
+                    <select id="month-select">
+                        <!-- Filled by JS -->
+                    </select>
+                </div>
+                <div class="calendar-grid" id="calendar-grid">
+                    <!-- Days generated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <section id="ia">
+            <h1 data-key="iaPlanificador">Inteligencia Artificial - Planificador</h1>
+            <div class="ai-form">
+                <input type="number" id="budget" placeholder="Presupuesto (en soles)" />
+                <input type="number" id="employees" placeholder="Número de empleados" />
+                <input type="number" id="time" placeholder="Tiempo (semanas)" />
+                <button onclick="generatePlan()">Generar Plan</button>
+                <div id="plan-output" class="ai-plan"></div>
+            </div>
+        </section>
+
+        <section id="impacto">
+            <h1 data-key="impactoMapa">Impacto - Mapa de Pobreza</h1>
+            <div id="map-container">
+                <div id="regions-list">
+                    <h3 data-key="regiones">Regiones</h3>
+                    <ul id="regions-ul">
+                        <!-- Populated by JS -->
+                    </ul>
+                </div>
+                <div id="peru-map">
+                    <svg baseProfile="tiny" fill="#6f9c76" height="1000" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width=".5" version="1.2" viewBox="0 0 1000 1000" width="1000" xmlns="http://www.w3.org/2000/svg">
+                        <g id="regions">
+                            <path id="amazonas" d="M100 100 L150 150 L100 200 Z" />
+                            <path id="ancash" d="M200 100 L250 150 L200 200 Z" />
+                            <path id="apurimac" d="M300 100 L350 150 L300 200 Z" />
+                            <path id="arequipa" d="M400 100 L450 150 L400 200 Z" />
+                            <path id="ayacucho" d="M500 100 L550 150 L500 200 Z" />
+                            <path id="cajamarca" d="M600 100 L650 150 L600 200 Z" />
+                            <path id="callao" d="M700 100 L750 150 L700 200 Z" />
+                            <path id="cusco" d="M100 300 L150 350 L100 400 Z" />
+                            <path id="huancavelica" d="M200 300 L250 350 L200 400 Z" />
+                            <path id="huanuco" d="M300 300 L350 350 L300 400 Z" />
+                            <path id="ica" d="M400 300 L450 350 L400 400 Z" />
+                            <path id="junin" d="M500 300 L550 350 L500 400 Z" />
+                            <path id="la_libertad" d="M600 300 L650 350 L600 400 Z" />
+                            <path id="lambayeque" d="M700 300 L750 350 L700 400 Z" />
+                            <path id="lima" d="M100 500 L150 550 L100 600 Z" />
+                            <path id="loreto" d="M200 500 L250 550 L200 600 Z" />
+                            <path id="madre_de_dios" d="M300 500 L350 550 L300 600 Z" />
+                            <path id="moquegua" d="M400 500 L450 550 L400 600 Z" />
+                            <path id="pasco" d="M500 500 L550 550 L500 600 Z" />
+                            <path id="piura" d="M600 500 L650 550 L600 600 Z" />
+                            <path id="puno" d="M700 500 L750 550 L700 600 Z" />
+                            <path id="san_martin" d="M100 700 L150 750 L100 800 Z" />
+                            <path id="tacna" d="M200 700 L250 750 L200 800 Z" />
+                            <path id="tumbes" d="M300 700 L350 750 L300 800 Z" />
+                            <path id="ucayali" d="M400 700 L450 750 L400 800 Z" />
+                        </g>
+                    </svg>
+                </div>
+            </div>
+            <div class="poverty-info" id="poverty-info" data-key="selectRegion">Selecciona una región</div>
+        </section>
+
+        <section id="configuracion">
+            <h1 data-key="configuracion">Configuración</h1>
+            <div class="lang-selector">
+                <h3 data-key="idiomas">Idiomas</h3>
+                <select id="language-select" onchange="changeLanguage(this.value)">
+                    <option value="es">Español</option>
+                    <option value="en">English</option>
+                    <option value="de">Deutsch</option>
+                    <option value="pt">Português</option>
+                    <option value="fr">Français</option>
+                    <option value="it">Italiano</option>
+                </select>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // DOM elements first
+        const monthSelect = document.getElementById('month-select');
+        const calendarGrid = document.getElementById('calendar-grid');
+        const regionsUl = document.getElementById('regions-ul');
+        const languageSelect = document.getElementById('language-select');
+        const povertyInfo = document.getElementById('poverty-info');
+
+        // Translations
+        const translations = {
+            es: {
+                appTitle: 'IA en Acción',
+                inicio: 'Inicio',
+                logistica: 'Logística',
+                calendario: 'Calendario',
+                ia: 'Inteligencia Artificial',
+                impacto: 'Impacto',
+                configuracion: 'Configuración',
+                nosotros: 'Nosotros',
+                aboutText: 'Nosotros somos IA en Acción y ayudamos a Ayuda en Acción que crean oportunidades de crecimiento y desarrollo para personas en situación de vulnerabilidad, especialmente niños y jóvenes, a través de programas de educación, acceso a empleo y emprendimiento, movilidad humana segura y sostenibilidad ambiental.',
+                ocupados: 'Ocupados',
+                disponibles: 'Disponibles',
+                camiones: 'Camiones',
+                empleados: 'Empleados',
+                inventarioGastos: 'Inventario y Gastos',
+                bienes: 'Bienes',
+                gastado: 'Gastado',
+                selectMonth: 'Selecciona el mes:',
+                iaPlanificador: 'Inteligencia Artificial - Planificador',
+                impactoMapa: 'Impacto - Mapa de Pobreza',
+                regiones: 'Regiones',
+                selectRegion: 'Selecciona una región',
+                idiomas: 'Idiomas'
+            },
+            en: {
+                appTitle: 'AI in Action',
+                inicio: 'Home',
+                logistica: 'Logistics',
+                calendario: 'Calendar',
+                ia: 'Artificial Intelligence',
+                impacto: 'Impact',
+                configuracion: 'Settings',
+                nosotros: 'About Us',
+                aboutText: 'We are AI in Action and we help Aid in Action create opportunities for growth and development for people in vulnerable situations, especially children and youth, through education programs, access to employment and entrepreneurship, safe human mobility, and environmental sustainability.',
+                ocupados: 'Occupied',
+                disponibles: 'Available',
+                camiones: 'Trucks',
+                empleados: 'Employees',
+                inventarioGastos: 'Inventory and Expenses',
+                bienes: 'Goods',
+                gastado: 'Spent',
+                selectMonth: 'Select the month:',
+                iaPlanificador: 'Artificial Intelligence - Planner',
+                impactoMapa: 'Impact - Poverty Map',
+                regiones: 'Regions',
+                selectRegion: 'Select a region',
+                idiomas: 'Languages'
+            },
+            de: {
+                appTitle: 'KI in Aktion',
+                inicio: 'Startseite',
+                logistica: 'Logistik',
+                calendario: 'Kalender',
+                ia: 'Künstliche Intelligenz',
+                impacto: 'Auswirkungen',
+                configuracion: 'Einstellungen',
+                nosotros: 'Über uns',
+                aboutText: 'Wir sind KI in Aktion und helfen Hilfe in Aktion, Chancen für Wachstum und Entwicklung für Menschen in vulnerablen Situationen zu schaffen, insbesondere Kinder und Jugendliche, durch Bildungsprogramme, Zugang zu Beschäftigung und Unternehmertum, sichere menschliche Mobilität und Umweltnachhaltigkeit.',
+                ocupados: 'Besetzt',
+                disponibles: 'Verfügbar',
+                camiones: 'Lkw',
+                empleados: 'Mitarbeiter',
+                inventarioGastos: 'Inventar und Ausgaben',
+                bienes: 'Waren',
+                gastado: 'Ausgegeben',
+                selectMonth: 'Wählen Sie den Monat aus:',
+                iaPlanificador: 'Künstliche Intelligenz - Planer',
+                impactoMapa: 'Auswirkungen - Armutskarte',
+                regiones: 'Regionen',
+                selectRegion: 'Wählen Sie eine Region aus',
+                idiomas: 'Sprachen'
+            },
+            pt: {
+                appTitle: 'IA em Ação',
+                inicio: 'Início',
+                logistica: 'Logística',
+                calendario: 'Calendário',
+                ia: 'Inteligência Artificial',
+                impacto: 'Impacto',
+                configuracion: 'Configuração',
+                nosotros: 'Nós',
+                aboutText: 'Somos IA em Ação e ajudamos a Ajuda em Ação a criar oportunidades de crescimento e desenvolvimento para pessoas em situação de vulnerabilidade, especialmente crianças e jovens, por meio de programas de educação, acesso ao emprego e empreendedorismo, mobilidade humana segura e sustentabilidade ambiental.',
+                ocupados: 'Ocupados',
+                disponibles: 'Disponíveis',
+                camiones: 'Caminhões',
+                empleados: 'Funcionários',
+                inventarioGastos: 'Inventário e Despesas',
+                bienes: 'Bens',
+                gastado: 'Gasto',
+                selectMonth: 'Selecione o mês:',
+                iaPlanificador: 'Inteligência Artificial - Planejador',
+                impactoMapa: 'Impacto - Mapa de Pobreza',
+                regiones: 'Regiões',
+                selectRegion: 'Selecione uma região',
+                idiomas: 'Idiomas'
+            },
+            fr: {
+                appTitle: 'IA en Action',
+                inicio: 'Accueil',
+                logistica: 'Logistique',
+                calendario: 'Calendrier',
+                ia: 'Intelligence Artificielle',
+                impacto: 'Impact',
+                configuracion: 'Configuration',
+                nosotros: 'Nous',
+                aboutText: 'Nous sommes IA en Action et nous aidons Aide en Action à créer des opportunités de croissance et de développement pour les personnes en situation de vulnérabilité, en particulier les enfants et les jeunes, par le biais de programmes d\'éducation, d\'accès à l\'emploi et à l\'entrepreneuriat, de mobilité humaine sûre et de durabilité environnementale.',
+                ocupados: 'Occupés',
+                disponibles: 'Disponibles',
+                camiones: 'Camions',
+                empleados: 'Employés',
+                inventarioGastos: 'Inventaire et Dépenses',
+                bienes: 'Biens',
+                gastado: 'Dépensé',
+                selectMonth: 'Sélectionnez le mois :',
+                iaPlanificador: 'Intelligence Artificielle - Planificateur',
+                impactoMapa: 'Impact - Carte de la Pauvreté',
+                regiones: 'Régions',
+                selectRegion: 'Sélectionnez une région',
+                idiomas: 'Langues'
+            },
+            it: {
+                appTitle: 'IA in Azione',
+                inicio: 'Home',
+                logistica: 'Logistica',
+                calendario: 'Calendario',
+                ia: 'Intelligenza Artificiale',
+                impacto: 'Impatto',
+                configuracion: 'Configurazione',
+                nosotros: 'Noi',
+                aboutText: 'Siamo IA in Azione e aiutiamo Aiuto in Azione a creare opportunità di crescita e sviluppo per le persone in situazione di vulnerabilità, soprattutto bambini e giovani, attraverso programmi di istruzione, accesso all\'impiego e all\'imprenditoria, mobilità umana sicura e sostenibilità ambientale.',
+                ocupados: 'Occupati',
+                disponibles: 'Disponibili',
+                camiones: 'Camion',
+                empleados: 'Dipendenti',
+                inventarioGastos: 'Inventario e Spese',
+                bienes: 'Beni',
+                gastado: 'Speso',
+                selectMonth: 'Seleziona il mese:',
+                iaPlanificador: 'Intelligenza Artificiale - Pianificatore',
+                impactoMapa: 'Impatto - Mappa della Pobreza',
+                regiones: 'Regioni',
+                selectRegion: 'Seleziona una regione',
+                idiomas: 'Lingue'
+            }
+        };
+
+        let currentLang = 'es';
+
+        function updateTexts(lang) {
+            currentLang = lang;
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.dataset.key;
+                if (translations[lang][key]) {
+                    if (el.tagName === 'LI' || el.tagName === 'P' || el.tagName === 'H1' || el.tagName === 'H3' || el.tagName === 'H2' || el.tagName === 'SPAN') {
+                        el.textContent = translations[lang][key];
+                    }
+                }
+            });
+            if (povertyInfo) povertyInfo.textContent = translations[lang].selectRegion;
+            const selectedMonth = monthSelect.value;
+            generateMonthSelect();
+            monthSelect.value = selectedMonth;
+            generateCalendar(monthSelect.value);
+        }
+
+        function changeLanguage(lang) {
+            updateTexts(lang);
+            localStorage.setItem('language', lang);
+        }
+
+        // Menu switching
+        document.querySelectorAll('.sidebar li').forEach(li => {
+            li.addEventListener('click', () => {
+                document.querySelectorAll('.sidebar li').forEach(l => l.classList.remove('active'));
+                li.classList.add('active');
+                document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+                document.getElementById(li.dataset.section).classList.add('active');
+            });
+        });
+
+        // Logistics editable and save
+        function loadLogistics() {
+            const data = JSON.parse(localStorage.getItem('logistics')) || {
+                trucksOccupied: 8,
+                trucksAvailable: 6,
+                employeesOccupied: 8000,
+                employeesAvailable: 5000,
+                goods: 8000,
+                spent: 11000
+            };
+            document.getElementById('trucksOccupied').value = data.trucksOccupied;
+            document.getElementById('trucksAvailable').value = data.trucksAvailable;
+            document.getElementById('employeesOccupied').value = data.employeesOccupied;
+            document.getElementById('employeesAvailable').value = data.employeesAvailable;
+            document.getElementById('goods').value = data.goods;
+            document.getElementById('spent').value = data.spent;
+        }
+
+        function saveLogistics() {
+            const data = {
+                trucksOccupied: parseInt(document.getElementById('trucksOccupied').value),
+                trucksAvailable: parseInt(document.getElementById('trucksAvailable').value),
+                employeesOccupied: parseInt(document.getElementById('employeesOccupied').value),
+                employeesAvailable: parseInt(document.getElementById('employeesAvailable').value),
+                goods: parseInt(document.getElementById('goods').value),
+                spent: parseInt(document.getElementById('spent').value)
+            };
+            localStorage.setItem('logistics', JSON.stringify(data));
+            alert('Cambios guardados');
+        }
+
+        // Calendar
+        const months = {
+            es: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+            en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+            de: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+            pt: ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'],
+            fr: ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'],
+            it: ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre']
+        };
+
+        let occupied = JSON.parse(localStorage.getItem('calendar')) || {};
+
+        function generateMonthSelect() {
+            monthSelect.innerHTML = months[currentLang].map((m, i) => `<option value="${i}">${m}</option>`).join('');
+        }
+
+        function generateCalendar(month) {
+            calendarGrid.innerHTML = '';
+            const year = 2025;
+            const daysInMonth = new Date(year, parseInt(month) + 1, 0).getDate();
+            const monthKey = `${year}-${month}`;
+            if (!occupied[monthKey]) occupied[monthKey] = [];
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayEl = document.createElement('div');
+                dayEl.classList.add('calendar-day');
+                dayEl.textContent = day;
+                if (occupied[monthKey].includes(day)) dayEl.classList.add('occupied');
+                dayEl.addEventListener('click', () => {
+                    dayEl.classList.toggle('occupied');
+                    const index = occupied[monthKey].indexOf(day);
+                    if (index > -1) {
+                        occupied[monthKey].splice(index, 1);
+                    } else {
+                        occupied[monthKey].push(day);
+                    }
+                    localStorage.setItem('calendar', JSON.stringify(occupied));
+                });
+                calendarGrid.appendChild(dayEl);
+            }
+        }
+
+        monthSelect.addEventListener('change', (e) => generateCalendar(e.target.value));
+
+        // AI Plan
+        function generatePlan() {
+            const budget = document.getElementById('budget').value;
+            const employees = document.getElementById('employees').value;
+            const time = document.getElementById('time').value;
+            if (!budget || !employees || !time) {
+                alert('Por favor, llena todos los campos.');
+                return;
+            }
+            const plan = `Plan generado: Con un presupuesto de ${budget} soles, ${employees} empleados y ${time} semanas, asigna ${Math.floor(employees / 2)} a educación y el resto a logística. Costo estimado: ${budget * 0.8} en materiales.`;
+            document.getElementById('plan-output').textContent = plan;
+            document.getElementById('plan-output').style.display = 'block';
+        }
+
+        // Impact Map
+        const regions = {
+            'Amazonas': 35.2,
+            'Áncash': 25.1,
+            'Apurímac': 38.4,
+            'Arequipa': 13.9,
+            'Ayacucho': 30.7,
+            'Cajamarca': 44.5,
+            'Callao': 8.2,
+            'Cusco': 28.6,
+            'Huancavelica': 40.1,
+            'Huánuco': 36.8,
+            'Ica': 6.9,
+            'Junín': 24.3,
+            'La Libertad': 20.5,
+            'Lambayeque': 17.9,
+            'Lima': 10.2,
+            'Loreto': 43.5,
+            'Madre de Dios': 16.6,
+            'Moquegua': 13.1,
+            'Pasco': 41.7,
+            'Piura': 22.4,
+            'Puno': 41.6,
+            'San Martín': 26.9,
+            'Tacna': 12.3,
+            'Tumbes': 18.7,
+            'Ucayali': 39.2
+        };
+
+        function highlightRegion(region) {
+            document.querySelectorAll('#regions path').forEach(p => p.classList.remove('region-highlight'));
+            const pathId = region.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ /g, "_").replace(/ñ/g, 'n');
+            const path = document.getElementById(pathId);
+            if (path) path.classList.add('region-highlight');
+            povertyInfo.textContent = `${region} - Porcentaje de Pobreza: ${regions[region]}%`;
+        }
+
+        // Initialization
+        generateMonthSelect();
+        loadLogistics();
+        Object.keys(regions).forEach(region => {
+            const li = document.createElement('li');
+            li.textContent = region;
+            li.addEventListener('click', () => highlightRegion(region));
+            regionsUl.appendChild(li);
+        });
+        generateCalendar(0);
+
+        // Load saved language
+        const savedLang = localStorage.getItem('language') || 'es';
+        languageSelect.value = savedLang;
+        changeLanguage(savedLang);
+    </script>
+</body>
+</html>
